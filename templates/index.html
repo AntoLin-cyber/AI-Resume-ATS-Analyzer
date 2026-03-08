@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>AI ATS Resume Analyzer</title>
+
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1 class="title">AI ATS Resume Analyzer</h1>
+
+<p class="subtitle">
+Upload your resume and let AI analyze your ATS compatibility.
+</p>
+
+<form method="POST" enctype="multipart/form-data">
+
+<div class="drop-zone">
+<p>Drag & Drop Resume Here</p>
+<input type="file" name="resume" required>
+</div>
+
+<textarea name="job_desc" placeholder="Paste job description here..." required></textarea>
+
+<button type="submit">Analyze Resume</button>
+
+</form>
+
+
+{% if scores %}
+
+<div class="score-circle">
+<span>{{scores.overall}}%</span>
+<p>Overall Score</p>
+</div>
+
+
+<div class="chart-section">
+
+<h2 class="chart-title">Resume Analysis</h2>
+
+<div class="chart-container">
+
+<canvas id="resumeChart"></canvas>
+
+</div>
+
+</div>
+
+
+<h2>Detected Skills</h2>
+
+{% for skill in skills %}
+<span class="skill">{{skill}}</span>
+{% endfor %}
+
+
+<h2>Missing Keywords</h2>
+
+<ul>
+
+{% for item in missing %}
+
+<li>
+<strong>{{item.word}}</strong><br>
+<span class="keyword-reason">{{item.reason}}</span>
+</li>
+
+{% endfor %}
+
+</ul>
+
+
+<h2>AI Resume Coach</h2>
+
+<ul>
+
+{% for tip in suggestions %}
+<li>{{tip}}</li>
+{% endfor %}
+
+</ul>
+
+
+<div class="card">
+
+<h2>Key Elements of a Top-Tier Resume</h2>
+
+<ul>
+
+<li><b>Targeted Content:</b> Use keywords from job description.</li>
+
+<li><b>Action-Oriented Experience:</b> Add measurable results.</li>
+
+<li><b>Strong Structure:</b> Summary, skills, experience, education.</li>
+
+<li><b>Clean Formatting:</b> Professional fonts and layout.</li>
+
+<li><b>Relevant Experience:</b> Focus on last 10-15 years.</li>
+
+</ul>
+
+</div>
+
+
+<script>
+
+var ctx = document.getElementById('resumeChart');
+
+new Chart(ctx, {
+
+type: 'pie',
+
+data: {
+
+labels: ["Impact","Brevity","Style","ATS"],
+
+datasets: [{
+
+data: [
+
+{{scores.impact}},
+{{scores.brevity}},
+{{scores.style}},
+{{scores.ats}}
+
+],
+
+backgroundColor: [
+
+"#2e6f95",
+"#e84a5f",
+"#20a8d8",
+"#f7a440"
+
+],
+
+borderColor:"#ffffff",
+
+borderWidth:3,
+
+hoverOffset:25
+
+}]
+
+},
+
+options:{
+
+responsive:true,
+
+plugins:{
+legend:{
+position:"bottom"
+}
+},
+
+animation:{
+animateRotate:true,
+duration:2000,
+easing:'easeOutQuart'
+}
+
+}
+
+});
+
+</script>
+
+{% endif %}
+
+</div>
+
+</body>
+
+</html>
